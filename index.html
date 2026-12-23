@@ -1,1 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MaintElec Pro — Abdelkader Benouadoud</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #131c31;
+      --card-2: #1a2742;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #283859;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+    }
+    .app { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 20px; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #06101c;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea, button.btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    button.btn {
+      background: var(--ok);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border-right: 4px solid var(--accent);
+      line-height: 1.7;
+    }
+    .log-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .badge { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #1e3a5f; color: #7dd3fc; }
 
+    /* واجهة استوديو الرسم */
+    .draw-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tool-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tool-btn.active {
+      background: var(--accent);
+      color: #06101c;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+    .tool-btn.danger { background: #3f1d1d; border-color: #7f1d1d; color: #fca5a5; }
+    .tool-btn.save { background: #14532d; border-color: #166534; color: #86efac; font-weight: 700; }
+    .canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      min-width: 680px;
+      height: 460px;
+      cursor: crosshair;
+      background-image:
+        linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+        linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .color-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>MaintElec Pro — Abdelkader Benouadoud</h1>
+        <div class="sub">صيانة كهربائية صناعية • محركات • أتمتة • أعطال • رسم المخططات • سجل</div>
+      </div>
+      <span class="badge">Offline Ready</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="motor">إقلاع وقدرة</button>
+      <button class="tab" data-tab="draw">رسم المخططات</button>
+      <button class="tab" data-tab="auto">Ladder / Grafcet</button>
+      <button class="tab" data-tab="fault">أعطال التحكم</button>
+      <button class="tab" data-tab="elec">إلكترونيات</button>
+      <button class="tab" data-tab="log">سجل الصيانة</button>
+    </div>
+
+    <!-- تبويب إقلاع وقدرة -->
+    <section class="panel active" id="motor">
+      <div class="grid">
+        <div>
+          <label for="pKw">القدرة الاسمية P (kW)</label>
+          <input id="pKw" type="number" value="7.5" step="0.1" />
+        </div>
+        <div>
+          <label for="uVolt">التوتر U (V)</label>
+          <select id="uVolt">
+            <option value="400">400 V (Triphasé)</option>
+            <option value="230">230 V (Monophasé)</option>
+          </select>
+        </div>
+        <div>
+          <label for="cosPhi">معامل القدرة cos φ</label>
+          <input id="cosPhi" type="number" value="0.85" step="0.01" min="0.1" max="1" />
+        </div>
+      </div>
+      <div class="box" id="motorRes"></div>
+    </section>
+
+    <!-- تبويب رسم المخططات -->
+    <section class="panel" id="draw">
+      <div class="sub" style="margin-bottom:8px;">اختر أداة أو رمزاً ثم اضغط على اللوحة لإضافته، أو اختر "سلك" واسحب للتوصيل.</div>
+
+      <div class="draw-toolbar" id="wireTools">
+        <button class="tool-btn active" data-tool="wire" data-color="#ef4444"><span class="color-dot" style="background:#ef4444"></span> سلك طور (أحمر)</button>
+        <button class="tool-btn" data-tool="wire" data-color="#2563eb"><span class="color-dot" style="background:#2563eb"></span> سلك حيادي (أزرق)</button>
+        <button class="tool-btn" data-tool="wire" data-color="#16a34a"><span class="color-dot" style="background:#16a34a"></span> تأريض (أخضر)</button>
+        <button class="tool-btn" data-tool="wire" data-color="#0f172a"><span class="color-dot" style="background:#0f172a"></span> سلك أسود</button>
+        <button class="tool-btn" data-tool="text">T نص / تسمية</button>
+        <button class="tool-btn" id="btnUndo">↩ تراجع</button>
+        <button class="tool-btn danger" id="btnClear">مسح الكل</button>
+        <button class="tool-btn save" id="btnSavePng">⬇ حفظ كصورة</button>
+      </div>
+
+      <div class="draw-toolbar" id="symbolTools">
+        <span style="font-size:12px;color:var(--accent);align-self:center;margin-left:4px;">صناعي:</span>
+        <button class="tool-btn" data-tool="sym" data-sym="Q1">قاطع Q1</button>
+        <button class="tool-btn" data-tool="sym" data-sym="F1">فيوز F1</button>
+        <button class="tool-btn" data-tool="sym" data-sym="F2">حراري F2</button>
+        <button class="tool-btn" data-tool="sym" data-sym="S1">إيقاف S1</button>
+        <button class="tool-btn" data-tool="sym" data-sym="S2">تشغيل S2</button>
+        <button class="tool-btn" data-tool="sym" data-sym="KM">ملف KM</button>
+        <button class="tool-btn" data-tool="sym" data-sym="H">مصباح H</button>
+        <button class="tool-btn" data-tool="sym" data-sym="M">محرك M</button>
+
+        <span style="font-size:12px;color:var(--warn);align-self:center;margin:0 4px;">منزلي/شمسي:</span>
+        <button class="tool-btn" data-tool="sym" data-sym="DDR">30mA DDR</button>
+        <button class="tool-btn" data-tool="sym" data-sym="MCB">قاطع 16A</button>
+        <button class="tool-btn" data-tool="sym" data-sym="TERRE">أرضي Terre</button>
+        <button class="tool-btn" data-tool="sym" data-sym="PV">لوح شمسي</button>
+        <button class="tool-btn" data-tool="sym" data-sym="MPPT">منظم MPPT</button>
+        <button class="tool-btn" data-tool="sym" data-sym="BAT">بطارية 12V</button>
+        <button class="tool-btn" data-tool="sym" data-sym="INV">إنفرتر</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="schemCanvas" width="920" height="460"></canvas>
+      </div>
+    </section>
+
+    <!-- تبويب الأتمتة -->
+    <section class="panel" id="auto">
+      <div class="grid">
+        <div>
+          <label for="stepType">نوع الدالة / المرحلة</label>
+          <select id="stepType">
+            <option value="latch">Auto-maintien (حفظ ذاتي)</option>
+            <option value="yd">Démarrage Étoile-Triangle (نجمة-مثلث)</option>
+            <option value="grafcet">Grafcet خطوة/انتقال (Étape / Réceptivité)</option>
+          </select>
+        </div>
+      </div>
+      <div class="box" id="autoRes"></div>
+    </section>
+
+    <!-- تبويب أعطال التحكم -->
+    <section class="panel" id="fault">
+      <label for="faultCase">العطل الملاحظ في دارة التحكم</label>
+      <select id="faultCase">
+        <option value="no_pull">الكونتاكتور لا يلقط نهائياً</option>
+        <option value="drop">يلقط ثم يسقط فور ترك زر التشغيل</option>
+        <option value="trip">فصل حراري متكرر (Relais thermique)</option>
+      </select>
+      <div class="box" id="faultRes"></div>
+    </section>
+
+    <!-- تبويب الإلكترونيات -->
+    <section class="panel" id="elec">
+      <div class="grid">
+        <div>
+          <label for="r1">مقاومة R1 (Ω)</label>
+          <input id="r1" type="number" value="1000" />
+        </div>
+        <div>
+          <label for="r2">مقاومة R2 (Ω)</label>
+          <input id="r2" type="number" value="2000" />
+        </div>
+        <div>
+          <label for="vin">جهد الدخل Vin (V)</label>
+          <input id="vin" type="number" value="24" />
+        </div>
+      </div>
+      <div class="box" id="elecRes"></div>
+    </section>
+
+    <!-- تبويب سجل الصيانة -->
+    <section class="panel" id="log">
+      <div class="grid">
+        <div>
+          <label for="eqName">المعدة / اللوحة</label>
+          <input id="eqName" placeholder="مثال: Pompe centrifuge #2" />
+        </div>
+        <div>
+          <label for="eqNote">ملاحظة التدخل</label>
+          <input id="eqNote" placeholder="مثال: تغيير الكونتاكتور وفحص العزل" />
+        </div>
+      </div>
+      <button class="btn" id="addLog">إضافة إلى السجل</button>
+      <div id="logList"></div>
+    </section>
+  </div>
+
+  <script>
+    // التنقل بين التبويبات
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // حسابات المحركات
+    function calcMotor() {
+      const p = (parseFloat(pKw.value) || 0) * 1000;
+      const u = parseFloat(uVolt.value) || 400;
+      const c = Math.min(1, Math.max(0.1, parseFloat(cosPhi.value) || 0.85));
+      const i = u === 400 ? p / (Math.sqrt(3) * u * c) : p / (u * c);
+      const thermMin = (i * 0.9).toFixed(2);
+      const thermMax = (i * 1.1).toFixed(2);
+      motorRes.innerHTML = `<strong>التيار الاسمي In:</strong> ${i.toFixed(2)} A<br><strong>ضبط المرحل الحراري المقترح:</strong> ${thermMin} A – ${thermMax} A`;
+    }
+    [pKw, uVolt, cosPhi].forEach(el => el.addEventListener('input', calcMotor));
+    calcMotor();
+
+    // الأتمتة
+    const autoNotes = {
+      latch: '<strong>Auto-maintien:</strong> [Stop NC] — [Start NO] — [Bobine KM1] بالتوازي مع تماس مساعد مفتوح [KM1 13-14].',
+      yd: '<strong>Étoile-Triangle:</strong> تأكد من القفل الكهربائي والميكانيكي بين KM2 (Étoile) و KM3 (Triangle) قبل تبديل المؤقت.',
+      grafcet: '<strong>Grafcet:</strong> X1 نشطة ← تحقق الاستقبالية (t1 / capteur) ← تنشيط X2 وتعطيل X1.'
+    };
+    function calcAuto() { autoRes.innerHTML = autoNotes[stepType.value]; }
+    stepType.addEventListener('change', calcAuto);
+    calcAuto();
+
+    // أعطال التحكم
+    const faultNotes = {
+      no_pull: 'افحص جهد الملف (A1-A2)، استمرارية زر الإيقاف NC، وتغذية المرحل الحراري (95-96).',
+      drop: 'السبب الغالب هو انقطاع التماس المساعد (13-14) أو عدم تغذيته من خرج KM1.',
+      trip: 'قِس تيارات الأطوار الثلاثة بالملقط الأمبيري، وتأكد من عدم وجود نقص طور أو انسداد ميكانيكي.'
+    };
+    function calcFault() { faultRes.innerHTML = faultNotes[faultCase.value]; }
+    faultCase.addEventListener('change', calcFault);
+    calcFault();
+
+    // إلكترونيات
+    function calcElec() {
+      const a = parseFloat(r1.value) || 0;
+      const b = parseFloat(r2.value) || 0;
+      const v = parseFloat(vin.value) || 0;
+      const vout = (a + b) ? (v * b) / (a + b) : 0;
+      elecRes.innerHTML = `<strong>مقسم الجهد Vout:</strong> ${vout.toFixed(2)} V`;
+    }
+    [r1, r2, vin].forEach(el => el.addEventListener('input', calcElec));
+    calcElec();
+
+    // سجل الصيانة
+    const KEY = 'maintelec_logs_v1';
+    function renderLogs() {
+      const items = JSON.parse(localStorage.getItem(KEY) || '[]');
+      logList.innerHTML = items.map(it => `<div class="log-item"><strong>${it.eq}</strong> — <span class="sub">${it.date}</span><div>${it.note}</div></div>`).join('');
+    }
+    addLog.addEventListener('click', () => {
+      const eq = eqName.value.trim();
+      const note = eqNote.value.trim();
+      if (!eq || !note) return;
+      const items = JSON.parse(localStorage.getItem(KEY) || '[]');
+      items.unshift({ eq, note, date: new Date().toLocaleString('ar-MA') });
+      localStorage.setItem(KEY, JSON.stringify(items));
+      eqName.value = '';
+      eqNote.value = '';
+      renderLogs();
+    });
+    renderLogs();
+
+    // === محرك رسم المخططات ===
+    const canvas = document.getElementById('schemCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentTool = 'wire';
+    let currentColor = '#ef4444';
+    let currentSym = 'KM';
+    let isDrawing = false;
+    let startX = 0, startY = 0;
+    let elements = [];
+
+    const symConfig = {
+      Q1: { w: 48, h: 64, bg: '#fee2e2', bd: '#b91c1c', label: 'Q1' },
+      F1: { w: 36, h: 56, bg: '#fef3c7', bd: '#b45309', label: 'F1' },
+      F2: { w: 44, h: 56, bg: '#ffedd5', bd: '#c2410c', label: 'F2 95-96' },
+      S1: { w: 44, h: 44, bg: '#fecaca', bd: '#dc2626', label: 'S1 NC' },
+      S2: { w: 44, h: 44, bg: '#bbf7d0', bd: '#16a34a', label: 'S2 NO' },
+      KM: { w: 58, h: 48, bg: '#dbeafe', bd: '#1d4ed8', label: 'KM (A1-A2)' },
+      H:  { w: 42, h: 42, bg: '#fef08a', bd: '#ca8a04', label: 'H1' },
+      M:  { w: 56, h: 56, bg: '#cbd5e1', bd: '#0f172a', label: 'M 3~' },
+      DDR:{ w: 66, h: 78, bg: '#f1f5f9', bd: '#0284c7', label: '40A 30mA' },
+      MCB:{ w: 44, h: 74, bg: '#e2e8f0', bd: '#334155', label: '16A' },
+      TERRE:{ w: 44, h: 44, bg: '#dcfce7', bd: '#15803d', label: 'TERRE' },
+      PV: { w: 84, h: 58, bg: '#1e3a8a', bd: '#38bdf8', label: 'PV Panel', light: true },
+      MPPT:{ w: 72, h: 64, bg: '#0284c7', bd: '#0369a1', label: 'MPPT', light: true },
+      BAT:{ w: 78, h: 54, bg: '#16a34a', bd: '#14532d', label: 'Battery 12V', light: true },
+      INV:{ w: 80, h: 56, bg: '#dc2626', bd: '#7f1d1d', label: 'Inverter', light: true }
+    };
+
+    document.querySelectorAll('.draw-toolbar .tool-btn[data-tool]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.draw-toolbar .tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTool = btn.dataset.tool;
+        if (btn.dataset.color) currentColor = btn.dataset.color;
+        if (btn.dataset.sym) currentSym = btn.dataset.sym;
+      });
+    });
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: Math.round(((clientX - rect.left) * scaleX) / 10) * 10,
+        y: Math.round(((clientY - rect.top) * scaleY) / 10) * 10
+      };
+    }
+
+    function redraw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      elements.forEach(el => {
+        if (el.type === 'wire') {
+          ctx.strokeStyle = el.color;
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(el.x1, el.y1);
+          ctx.lineTo(el.x2, el.y2);
+          ctx.stroke();
+        } else if (el.type === 'sym') {
+          const c = symConfig[el.sym];
+          ctx.fillStyle = c.bg;
+          ctx.strokeStyle = c.bd;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(el.x - c.w / 2, el.y - c.h / 2, c.w, c.h, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = c.light ? '#ffffff' : '#0f172a';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(c.label, el.x, el.y);
+        } else if (el.type === 'text') {
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(el.text, el.x, el.y);
+        }
+      });
+    }
+
+    function onStart(e) {
+      if (e.cancelable) e.preventDefault();
+      const pos = getPos(e);
+      if (currentTool === 'sym') {
+        elements.push({ type: 'sym', sym: currentSym, x: pos.x, y: pos.y });
+        redraw();
+      } else if (currentTool === 'text') {
+        const txt = prompt('اكتب التسمية (مثال: 220V أو KM1 أو 13-14):');
+        if (txt) {
+          elements.push({ type: 'text', text: txt, x: pos.x, y: pos.y });
+          redraw();
+        }
+      } else if (currentTool === 'wire') {
+        isDrawing = true;
+        startX = pos.x;
+        startY = pos.y;
+      }
+    }
+
+    function onMove(e) {
+      if (!isDrawing || currentTool !== 'wire') return;
+      if (e.cancelable) e.preventDefault();
+      const pos = getPos(e);
+      redraw();
+      ctx.strokeStyle = currentColor;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function onEnd(e) {
+      if (!isDrawing || currentTool !== 'wire') return;
+      isDrawing = false;
+      const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+      const clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+      const rect = canvas.getBoundingClientRect();
+      const x2 = Math.round(((clientX - rect.left) * (canvas.width / rect.width)) / 10) * 10;
+      const y2 = Math.round(((clientY - rect.top) * (canvas.height / rect.height)) / 10) * 10;
+      elements.push({ type: 'wire', color: currentColor, x1: startX, y1: startY, x2, y2 });
+      redraw();
+    }
+
+    canvas.addEventListener('mousedown', onStart);
+    canvas.addEventListener('mousemove', onMove);
+    canvas.addEventListener('mouseup', onEnd);
+    canvas.addEventListener('touchstart', onStart, { passive: false });
+    canvas.addEventListener('touchmove', onMove, { passive: false });
+    canvas.addEventListener('touchend', onEnd);
+
+    document.getElementById('btnUndo').addEventListener('click', () => {
+      elements.pop();
+      redraw();
+    });
+    document.getElementById('btnClear').addEventListener('click', () => {
+      elements = [];
+      redraw();
+    });
+    document.getElementById('btnSavePng').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'maintelec-schema.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  </script>
+</body>
+</html>
