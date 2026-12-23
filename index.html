@@ -1,1 +1,277 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaintElec Pro</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #131c31;
+      --card-2: #1a2742;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: #283859;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app { max-width: 860px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 21px; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #06101c;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea, button.btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    button.btn {
+      background: var(--ok);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border-right: 4px solid var(--accent);
+      line-height: 1.7;
+    }
+    .log-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #1e3a5f; color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>MaintElec Pro</h1>
+        <div class="sub">صيانة كهربائية صناعية • محركات • أتمتة • أعطال • إلكترونيات • سجل</div>
+      </div>
+      <span class="badge">Offline Ready</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="motor">إقلاع وقدرة</button>
+      <button class="tab" data-tab="auto">Ladder / Grafcet</button>
+      <button class="tab" data-tab="fault">أعطال التحكم</button>
+      <button class="tab" data-tab="elec">إلكترونيات</button>
+      <button class="tab" data-tab="log">سجل الصيانة</button>
+    </div>
+
+    <section class="panel active" id="motor">
+      <div class="grid">
+        <div>
+          <label for="pKw">القدرة الاسمية P (kW)</label>
+          <input id="pKw" type="number" value="7.5" step="0.1" />
+        </div>
+        <div>
+          <label for="uVolt">التوتر U (V)</label>
+          <select id="uVolt">
+            <option value="400">400 V (Triphasé)</option>
+            <option value="230">230 V (Monophasé)</option>
+          </select>
+        </div>
+        <div>
+          <label for="cosPhi">معامل القدرة cos φ</label>
+          <input id="cosPhi" type="number" value="0.85" step="0.01" min="0.1" max="1" />
+        </div>
+      </div>
+      <div class="box" id="motorRes"></div>
+    </section>
+
+    <section class="panel" id="auto">
+      <div class="grid">
+        <div>
+          <label for="stepType">نوع الدالة / المرحلة</label>
+          <select id="stepType">
+            <option value="latch">Auto-maintien (حفظ ذاتي)</option>
+            <option value="yd">Démarrage Étoile-Triangle (نجمة-مثلث)</option>
+            <option value="grafcet">Grafcet خطوة/انتقال (Étape / Réceptivité)</option>
+          </select>
+        </div>
+      </div>
+      <div class="box" id="autoRes"></div>
+    </section>
+
+    <section class="panel" id="fault">
+      <label for="faultCase">العطل الملاحظ في دارة التحكم</label>
+      <select id="faultCase">
+        <option value="no_pull">الكونتاكتور لا يلقط نهائياً</option>
+        <option value="drop">يلقط ثم يسقط فور ترك زر التشغيل</option>
+        <option value="trip">فصل حراري متكرر (Relais thermique)</option>
+      </select>
+      <div class="box" id="faultRes"></div>
+    </section>
+
+    <section class="panel" id="elec">
+      <div class="grid">
+        <div>
+          <label for="r1">مقاومة R1 (Ω)</label>
+          <input id="r1" type="number" value="1000" />
+        </div>
+        <div>
+          <label for="r2">مقاومة R2 (Ω)</label>
+          <input id="r2" type="number" value="2000" />
+        </div>
+        <div>
+          <label for="vin">جهد الدخل Vin (V)</label>
+          <input id="vin" type="number" value="24" />
+        </div>
+      </div>
+      <div class="box" id="elecRes"></div>
+    </section>
+
+    <section class="panel" id="log">
+      <div class="grid">
+        <div>
+          <label for="eqName">المعدة / اللوحة</label>
+          <input id="eqName" placeholder="مثال: Pompe centrifuge #2" />
+        </div>
+        <div>
+          <label for="eqNote">ملاحظة التدخل</label>
+          <input id="eqNote" placeholder="مثال: تغيير الكونتاكتور وفحص العزل" />
+        </div>
+      </div>
+      <button class="btn" id="addLog">إضافة إلى السجل</button>
+      <div id="logList"></div>
+    </section>
+  </div>
+
+  <script>
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function calcMotor() {
+      const p = (parseFloat(pKw.value) || 0) * 1000;
+      const u = parseFloat(uVolt.value) || 400;
+      const c = Math.min(1, Math.max(0.1, parseFloat(cosPhi.value) || 0.85));
+      const i = u === 400 ? p / (Math.sqrt(3) * u * c) : p / (u * c);
+      const thermMin = (i * 0.9).toFixed(2);
+      const thermMax = (i * 1.1).toFixed(2);
+      motorRes.innerHTML = `<strong>التيار الاسمي In:</strong> ${i.toFixed(2)} A<br><strong>ضبط المرحل الحراري المقترح:</strong> ${thermMin} A – ${thermMax} A`;
+    }
+    [pKw, uVolt, cosPhi].forEach(el => el.addEventListener('input', calcMotor));
+    calcMotor();
+
+    const autoNotes = {
+      latch: '<strong>Auto-maintien:</strong> [Stop NC] — [Start NO] — [Bobine KM1] بالتوازي مع تماس مساعد مفتوح [KM1 13-14].',
+      yd: '<strong>Étoile-Triangle:</strong> تأكد من القفل الكهربائي والميكانيكي بين KM2 (Étoile) و KM3 (Triangle) قبل تبديل المؤقت.',
+      grafcet: '<strong>Grafcet:</strong> X1 نشطة → تحقق الاستقبالية (t1 / capteur) → تنشيط X2 وتعطيل X1.'
+    };
+    function calcAuto() { autoRes.innerHTML = autoNotes[stepType.value]; }
+    stepType.addEventListener('change', calcAuto);
+    calcAuto();
+
+    const faultNotes = {
+      no_pull: 'افحص جهد الملف (A1-A2)، استمرارية زر الإيقاف NC، وتغذية المرحل الحراري (95-96).',
+      drop: 'السبب الغالب هو انقطاع التماس المساعد (13-14) أو عدم تغذيته من خرج KM1.',
+      trip: 'قِس تيارات الأطوار الثلاثة بالملقط الأمبيري، وتأكد من عدم وجود نقص طور أو انسداد ميكانيكي.'
+    };
+    function calcFault() { faultRes.innerHTML = faultNotes[faultCase.value]; }
+    faultCase.addEventListener('change', calcFault);
+    calcFault();
+
+    function calcElec() {
+      const a = parseFloat(r1.value) || 0;
+      const b = parseFloat(r2.value) || 0;
+      const v = parseFloat(vin.value) || 0;
+      const vout = (a + b) ? (v * b) / (a + b) : 0;
+      elecRes.innerHTML = `<strong>مقسم الجهد Vout:</strong> ${vout.toFixed(2)} V`;
+    }
+    [r1, r2, vin].forEach(el => el.addEventListener('input', calcElec));
+    calcElec();
+
+    const KEY = 'maintelec_logs_v1';
+    function renderLogs() {
+      const items = JSON.parse(localStorage.getItem(KEY) || '[]');
+      logList.innerHTML = items.map(it => `<div class="log-item"><strong>${it.eq}</strong> — <span class="sub">${it.date}</span><div>${it.note}</div></div>`).join('');
+    }
+    addLog.addEventListener('click', () => {
+      const eq = eqName.value.trim();
+      const note = eqNote.value.trim();
+      if (!eq || !note) return;
+      const items = JSON.parse(localStorage.getItem(KEY) || '[]');
+      items.unshift({ eq, note, date: new Date().toLocaleString('ar-MA') });
+      localStorage.setItem(KEY, JSON.stringify(items));
+      eqName.value = '';
+      eqNote.value = '';
+      renderLogs();
+    });
+    renderLogs();
+  </script>
+</body>
+</html>
